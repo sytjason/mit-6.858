@@ -100,11 +100,12 @@ static void process_client(int fd)
 {
     static char env[8192];  /* static variables are not on the stack */
     static size_t env_len = 8192;
-    char reqpath[4096];
+    size_t reqpath_len = 4096;
+    char reqpath[reqpath_len];
     const char *errmsg;
 
     /* get the request line */
-    if ((errmsg = http_request_line(fd, reqpath, env, &env_len)))
+    if ((errmsg = http_request_line(fd, reqpath, reqpath_len, env, &env_len)))
         return http_err(fd, 500, "http_request_line: %s", errmsg);
 
     env_deserialize(env, sizeof(env));

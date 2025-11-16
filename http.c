@@ -61,7 +61,7 @@ int http_read_line(int fd, char *buf, size_t size)
     return -1;
 }
 
-const char *http_request_line(int fd, char *reqpath, char *env, size_t *env_len)
+const char *http_request_line(int fd, char *reqpath, size_t reqpath_len, char *env, size_t *env_len)
 {
     static char buf[8192];      /* static variables are not on the stack */
     char *sp1, *sp2, *qp, *envp = env;
@@ -74,6 +74,9 @@ const char *http_request_line(int fd, char *reqpath, char *env, size_t *env_len)
 
     /* Parse request like "GET /foo.html HTTP/1.0" */
     sp1 = strchr(buf, ' ');
+    if (strlen(sp1) >= reqpath_len) {
+        return "Bad request path, too long";
+    }
     if (!sp1)
         return "Cannot parse HTTP request (1)";
     *sp1 = '\0';
