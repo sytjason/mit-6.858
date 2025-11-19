@@ -1,0 +1,19 @@
+[flake8]
+# Match Black’s line length (88)
+max-line-length = 88
+
+# Ignore certain rules Black disagrees with
+extend-ignore = E203, W503
+
+# Exclude common directories
+exclude =
+    .git,
+    __pycache__,
+    build,
+    dist,
+    venv,
+    .venv
+
+# Allow both .py and Python scripts without extension
+filename = *.py,*.pyi
+

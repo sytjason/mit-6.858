@@ -3,7 +3,6 @@
 #ifndef BSD
 #include <sys/sendfile.h>
 #endif
-#include <sys/uio.h>
 #include <ctype.h>
 #include <err.h>
 #include <errno.h>
@@ -13,9 +12,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/uio.h>
 #include <unistd.h>
 
-void touch(const char *name) {
+void touch(const char* name)
+{
     if (access("/tmp/grading", F_OK) < 0)
         return;
 
@@ -27,30 +28,26 @@ void touch(const char *name) {
         close(fd);
 }
 
-int http_read_line(int fd, char *buf, size_t size)
+int http_read_line(int fd, char* buf, size_t size)
 {
     size_t i = 0;
 
-    for (;;)
-    {
+    for (;;) {
         int cc = read(fd, &buf[i], 1);
         if (cc <= 0)
             break;
 
-        if (buf[i] == '\r')
-        {
-            buf[i] = '\0';      /* skip */
+        if (buf[i] == '\r') {
+            buf[i] = '\0'; /* skip */
             continue;
         }
 
-        if (buf[i] == '\n')
-        {
+        if (buf[i] == '\n') {
             buf[i] = '\0';
             return 0;
         }
 
-        if (i >= size - 1)
-        {
+        if (i >= size - 1) {
             buf[i] = '\0';
             return 0;
         }
@@ -61,9 +58,9 @@ int http_read_line(int fd, char *buf, size_t size)
     return -1;
 }
 
-const char *http_request_line(int fd, char *reqpath, size_t reqpath_len, char *env, size_t *env_len)
+const char* http_request_line(int fd, char* reqpath, size_t reqpath_len, char* env, size_t* env_len)
 {
-    static char buf[8192];      /* static variables are not on the stack */
+    static char buf[8192]; /* static variables are not on the stack */
     char *sp1, *sp2, *qp, *envp = env;
 
     /* For lab 2: don't remove this line. */
@@ -98,8 +95,7 @@ const char *http_request_line(int fd, char *reqpath, size_t reqpath_len, char *e
     envp += sprintf(envp, "SERVER_PROTOCOL=%s", sp2) + 1;
 
     /* parse out query string, e.g. "foo.py?user=bob" */
-    if ((qp = strchr(sp1, '?')))
-    {
+    if ((qp = strchr(sp1, '?'))) {
         *qp = '\0';
         envp += sprintf(envp, "QUERY_STRING=%s", qp + 1) + 1;
     }
@@ -116,9 +112,9 @@ const char *http_request_line(int fd, char *reqpath, size_t reqpath_len, char *e
     return NULL;
 }
 
-const char *http_request_headers(int fd)
+const char* http_request_headers(int fd)
 {
-    static char buf[8192];      /* static variables are not on the stack */
+    static char buf[8192]; /* static variables are not on the stack */
     int i;
     char value[512];
     char envvar[512];
@@ -127,16 +123,15 @@ const char *http_request_headers(int fd)
     touch("http_request_headers");
 
     /* Now parse HTTP headers */
-    for (;;)
-    {
+    for (;;) {
         if (http_read_line(fd, buf, sizeof(buf)) < 0)
             return "Socket IO error";
 
-        if (buf[0] == '\0')     /* end of headers */
+        if (buf[0] == '\0') /* end of headers */
             break;
 
         /* Parse things like "Cookie: foo bar" */
-        char *sp = strchr(buf, ' ');
+        char* sp = strchr(buf, ' ');
         if (!sp)
             return "Header parse error (1)";
         *sp = '\0';
@@ -146,7 +141,7 @@ const char *http_request_headers(int fd)
         if (strlen(buf) == 0)
             return "Header parse error (2)";
 
-        char *colon = &buf[strlen(buf) - 1];
+        char* colon = &buf[strlen(buf) - 1];
         if (*colon != ':')
             return "Header parse error (3)";
         *colon = '\0';
@@ -163,8 +158,7 @@ const char *http_request_headers(int fd)
 
         /* Store header in env. variable for application code */
         /* Some special headers don't use the HTTP_ prefix. */
-        if (strcmp(buf, "CONTENT_TYPE") != 0 &&
-            strcmp(buf, "CONTENT_LENGTH") != 0) {
+        if (strcmp(buf, "CONTENT_TYPE") != 0 && strcmp(buf, "CONTENT_LENGTH") != 0) {
             sprintf(envvar, "HTTP_%s", buf);
             setenv(envvar, value, 1);
         } else {
@@ -175,14 +169,14 @@ const char *http_request_headers(int fd)
     return 0;
 }
 
-void http_err(int fd, int code, char *fmt, ...)
+void http_err(int fd, int code, char* fmt, ...)
 {
     fdprintf(fd, "HTTP/1.0 %d Error\r\n", code);
     fdprintf(fd, "Content-Type: text/html\r\n");
     fdprintf(fd, "\r\n");
     fdprintf(fd, "<H1>An error occurred</H1>\r\n");
 
-    char *msg = 0;
+    char* msg = 0;
     va_list ap;
     va_start(ap, fmt);
     vasprintf(&msg, fmt, ap);
@@ -196,10 +190,10 @@ void http_err(int fd, int code, char *fmt, ...)
 }
 
 /* split path into script name and path info */
-void split_path(char *pn)
+void split_path(char* pn)
 {
     struct stat st;
-    char *slash = NULL;
+    char* slash = NULL;
 
     for (;;) {
         /*
@@ -249,15 +243,13 @@ void split_path(char *pn)
 static int cgi_uid = -1;
 static int cgi_gid = -1;
 
-void
-http_set_executable_uid_gid(int uid, int gid)
+void http_set_executable_uid_gid(int uid, int gid)
 {
     cgi_uid = uid;
     cgi_gid = gid;
 }
 
-static int
-valid_cgi_script(struct stat *st)
+static int valid_cgi_script(struct stat* st)
 {
     if (!S_ISREG(st->st_mode))
         return 0;
@@ -273,9 +265,9 @@ valid_cgi_script(struct stat *st)
     return 1;
 }
 
-void http_serve(int fd, const char *name)
+void http_serve(int fd, const char* name)
 {
-    void (*handler)(int, const char *) = http_serve_none;
+    void (*handler)(int, const char*) = http_serve_none;
     char pn[2048];
     struct stat st;
 
@@ -289,8 +281,7 @@ void http_serve(int fd, const char *name)
     strncat(pn, name, sizeof(pn) - strlen(pn) - 1);
     split_path(pn);
 
-    if (!stat(pn, &st))
-    {
+    if (!stat(pn, &st)) {
         /* executable bits -- run as CGI script */
         if (valid_cgi_script(&st))
             handler = http_serve_executable;
@@ -303,12 +294,12 @@ void http_serve(int fd, const char *name)
     handler(fd, pn);
 }
 
-void http_serve_none(int fd, const char *pn)
+void http_serve_none(int fd, const char* pn)
 {
     http_err(fd, 404, "File does not exist: %s", pn);
 }
 
-void http_serve_file(int fd, const char *pn)
+void http_serve_file(int fd, const char* pn)
 {
     int filefd;
     off_t len = 0;
@@ -324,8 +315,8 @@ void http_serve_file(int fd, const char *pn)
     if ((filefd = open(pn, O_RDONLY)) < 0)
         return http_err(fd, 500, "open %s: %s", pn, strerror(errno));
 
-    const char *ext = strrchr(pn, '.');
-    const char *mimetype = "text/html";
+    const char* ext = strrchr(pn, '.');
+    const char* mimetype = "text/html";
     if (ext && !strcmp(ext, ".css"))
         mimetype = "text/css";
     if (ext && !strcmp(ext, ".jpg"))
@@ -347,16 +338,18 @@ void http_serve_file(int fd, const char *pn)
     close(filefd);
 }
 
-void dir_join(char *dst, const char *dirname, const char *filename) {
+void dir_join(char* dst, const char* dirname, const char* filename)
+{
     strcpy(dst, dirname);
     if (dst[strlen(dst) - 1] != '/')
         strcat(dst, "/");
     strcat(dst, filename);
 }
 
-void http_serve_directory(int fd, const char *pn) {
+void http_serve_directory(int fd, const char* pn)
+{
     /* for directories, use index.html or similar in that directory */
-    static const char * const indices[] = {"index.html", "index.php", "index.cgi", NULL};
+    static const char* const indices[] = {"index.html", "index.php", "index.cgi", NULL};
     char name[1024];
     struct stat st;
     int i;
@@ -377,7 +370,7 @@ void http_serve_directory(int fd, const char *pn) {
     http_serve(fd, name);
 }
 
-void http_serve_executable(int fd, const char *pn)
+void http_serve_executable(int fd, const char* pn)
 {
     char buf[1024], headers[4096], *pheaders = headers;
     int pipefd[2], statusprinted = 0, ret, headerslen = 4096;
@@ -441,12 +434,10 @@ void http_serve_executable(int fd, const char *pn)
     }
 }
 
-void url_decode(char *dst, const char *src)
+void url_decode(char* dst, const char* src)
 {
-    for (;;)
-    {
-        if (src[0] == '%' && src[1] && src[2])
-        {
+    for (;;) {
+        if (src[0] == '%' && src[1] && src[2]) {
             char hexbuf[3];
             hexbuf[0] = src[1];
             hexbuf[1] = src[2];
@@ -454,14 +445,10 @@ void url_decode(char *dst, const char *src)
 
             *dst = strtol(&hexbuf[0], 0, 16);
             src += 3;
-        }
-        else if (src[0] == '+')
-        {
+        } else if (src[0] == '+') {
             *dst = ' ';
             src++;
-        }
-        else
-        {
+        } else {
             *dst = *src;
             src++;
 
@@ -473,16 +460,15 @@ void url_decode(char *dst, const char *src)
     }
 }
 
-void env_deserialize(const char *env, size_t len)
+void env_deserialize(const char* env, size_t len)
 {
-    for (;;)
-    {
-        char *p = strchr(env, '=');
+    for (;;) {
+        char* p = strchr(env, '=');
         if (p == 0 || p - env > len)
             break;
         *p++ = 0;
         setenv(env, p, 1);
-        p += strlen(p)+1;
+        p += strlen(p) + 1;
         len -= (p - env);
         env = p;
     }
@@ -490,9 +476,9 @@ void env_deserialize(const char *env, size_t len)
     setenv("REDIRECT_STATUS", "200", 1);
 }
 
-void fdprintf(int fd, char *fmt, ...)
+void fdprintf(int fd, char* fmt, ...)
 {
-    char *s = 0;
+    char* s = 0;
 
     va_list ap;
     va_start(ap, fmt);
@@ -503,16 +489,16 @@ void fdprintf(int fd, char *fmt, ...)
     free(s);
 }
 
-ssize_t sendfd(int socket, const void *buffer, size_t length, int fd)
+ssize_t sendfd(int socket, const void* buffer, size_t length, int fd)
 {
-    struct iovec iov = {(void *)buffer, length};
+    struct iovec iov = {(void*)buffer, length};
     char buf[CMSG_LEN(sizeof(int))];
-    struct cmsghdr *cmsg = (struct cmsghdr *)buf;
+    struct cmsghdr* cmsg = (struct cmsghdr*)buf;
     ssize_t r;
     cmsg->cmsg_len = sizeof(buf);
     cmsg->cmsg_level = SOL_SOCKET;
     cmsg->cmsg_type = SCM_RIGHTS;
-    *((int *)CMSG_DATA(cmsg)) = fd;
+    *((int*)CMSG_DATA(cmsg)) = fd;
     struct msghdr msg = {0};
     msg.msg_iov = &iov;
     msg.msg_iovlen = 1;
@@ -524,11 +510,11 @@ ssize_t sendfd(int socket, const void *buffer, size_t length, int fd)
     return r;
 }
 
-ssize_t recvfd(int socket, void *buffer, size_t length, int *fd)
+ssize_t recvfd(int socket, void* buffer, size_t length, int* fd)
 {
     struct iovec iov = {buffer, length};
     char buf[CMSG_LEN(sizeof(int))];
-    struct cmsghdr *cmsg = (struct cmsghdr *)buf;
+    struct cmsghdr* cmsg = (struct cmsghdr*)buf;
     ssize_t r;
     cmsg->cmsg_len = sizeof(buf);
     cmsg->cmsg_level = SOL_SOCKET;
