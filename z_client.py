@@ -6,13 +6,16 @@ import re
 wget_log = []
 serverip = "10.1.0.4"
 
+
 def file_read(pn):
     with open(pn) as fp:
         return fp.read()
 
+
 def file_write(pn, data):
     with open(pn, "w") as fp:
         fp.write(data)
+
 
 def run_wget(opts=[]):
     args = list(opts)
@@ -28,49 +31,79 @@ def run_wget(opts=[]):
 
     return result
 
+
 def print_wget_log():
     global wget_log
     for args, result in wget_log:
-        print('---')
-        print('Request:', args)
-        print('Response:')
+        print("---")
+        print("Request:", args)
+        print("Response:")
         # Omit blank lines from result
-        for line in result.split(b'\n'):
-            if line.strip() != b'':
-                print('  %s' % line)
+        for line in result.split(b"\n"):
+            if line.strip() != b"":
+                print("  %s" % line)
+
 
 def login_page(op, user, password):
-    postdata = "login_username=" + user + "&login_password=" + password + \
-               "&nexturl=%2Fzoobar%2Findex.cgi%2F&" + \
-               ("submit_registration=Register" if op == "register" else "submit_login=Log+in")
-    r = run_wget(["http://%s:8080/zoobar/index.cgi/login" % serverip,
-                  "--save-cookies", "/tmp/cookies.txt", "--post-data",
-                  postdata, "--keep-session-cookies"])
-    
+    postdata = (
+        "login_username="
+        + user
+        + "&login_password="
+        + password
+        + "&nexturl=%2Fzoobar%2Findex.cgi%2F&"
+        + (
+            "submit_registration=Register"
+            if op == "register"
+            else "submit_login=Log+in"
+        )
+    )
+    r = run_wget(
+        [
+            "http://%s:8080/zoobar/index.cgi/login" % serverip,
+            "--save-cookies",
+            "/tmp/cookies.txt",
+            "--post-data",
+            postdata,
+            "--keep-session-cookies",
+        ]
+    )
+
     return r, file_read("/tmp/cookies.txt")
+
 
 def register(user, password):
     return login_page("register", user, password)
 
+
 def login(user, password):
     return login_page("login", user, password)
+
 
 def get(url, cookies):
     file_write("/tmp/cookies.txt", cookies)
     return run_wget([url, "--load-cookies", "/tmp/cookies.txt"])
 
+
 def post(url, cookies, postdata):
     file_write("/tmp/cookies.txt", cookies)
-    return run_wget([url, "--load-cookies", "/tmp/cookies.txt", "--post-data", postdata])
+    return run_wget(
+        [url, "--load-cookies", "/tmp/cookies.txt", "--post-data", postdata]
+    )
+
 
 # sender must already be logged in
 def transfer(sender_cookies, recipient, zoobars):
     p = "recipient=%s&zoobars=%s&submission=Send" % (recipient, str(zoobars))
-    return post("http://%s:8080/zoobar/index.cgi/transfer" % serverip,
-                sender_cookies, p)
+    return post(
+        "http://%s:8080/zoobar/index.cgi/transfer" % serverip, sender_cookies, p
+    )
+
 
 def view_user(cookies, username):
-    return get(("http://%s:8080/zoobar/index.cgi/users?user=" % serverip) + username, cookies)
+    return get(
+        ("http://%s:8080/zoobar/index.cgi/users?user=" % serverip) + username, cookies
+    )
+
 
 def check_zoobars(html, user, zoobars, zmsg):
     b = str(zoobars).encode()
@@ -79,7 +112,8 @@ def check_zoobars(html, user, zoobars, zmsg):
     if re.search(b"Balance.*%s zoobars" % b, html) is None:
         return False, zmsg
     return True, "success"
-    
+
+
 def check(ip):
     # create users test1 and test2
     # check zoobars are initialized to 10

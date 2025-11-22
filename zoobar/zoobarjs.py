@@ -4,6 +4,7 @@ import login
 from zoodb import *
 from debug import catch_err
 
+
 @catch_err
 def zoobarjs():
     if login.logged_in():

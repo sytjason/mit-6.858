@@ -4,11 +4,13 @@ from debug import *
 import hashlib
 import random
 
+
 def newtoken(db, person):
     hashinput = "%s%.10f" % (person.password, random.random())
-    person.token = hashlib.md5(hashinput.encode('utf-8')).hexdigest()
+    person.token = hashlib.md5(hashinput.encode("utf-8")).hexdigest()
     db.commit()
     return person.token
+
 
 def login(username, password):
     db = person_setup()
@@ -19,6 +21,7 @@ def login(username, password):
         return newtoken(db, person)
     else:
         return None
+
 
 def register(username, password):
     db = person_setup()
@@ -32,6 +35,7 @@ def register(username, password):
     db.commit()
     return newtoken(db, newperson)
 
+
 def check_token(username, token):
     db = person_setup()
     person = db.query(Person).get(username)
@@ -39,5 +43,3 @@ def check_token(username, token):
         return True
     else:
         return False
-
-    

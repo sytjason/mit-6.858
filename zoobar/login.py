@@ -7,6 +7,7 @@ import auth
 import bank
 import random
 
+
 class User(object):
     def __init__(self):
         self.person = None
@@ -45,6 +46,7 @@ class User(object):
         self.token = token
         self.zoobars = bank.balance(username)
 
+
 def logged_in():
     g.user = User()
     g.user.checkCookie(request.cookies.get("PyZoobarLogin"))
@@ -53,14 +55,17 @@ def logged_in():
     else:
         return False
 
+
 def requirelogin(page):
     @wraps(page)
     def loginhelper(*args, **kwargs):
         if not logged_in():
-            return redirect(url_for('login') + "?nexturl=" + request.url)
+            return redirect(url_for("login") + "?nexturl=" + request.url)
         else:
             return page(*args, **kwargs)
+
     return loginhelper
+
 
 @catch_err
 def login():
@@ -68,11 +73,11 @@ def login():
     login_error = ""
     user = User()
 
-    if request.method == 'POST':
-        username = request.form.get('login_username')
-        password = request.form.get('login_password')
+    if request.method == "POST":
+        username = request.form.get("login_username")
+        password = request.form.get("login_password")
 
-        if 'submit_registration' in request.form:
+        if "submit_registration" in request.form:
             if not username:
                 login_error = "You must supply a username to register."
             elif not password:
@@ -81,7 +86,7 @@ def login():
                 cookie = user.addRegistration(username, password)
                 if not cookie:
                     login_error = "Registration failed."
-        elif 'submit_login' in request.form:
+        elif "submit_login" in request.form:
             if not username:
                 login_error = "You must supply a username to log in."
             elif not password:
@@ -91,24 +96,27 @@ def login():
                 if not cookie:
                     login_error = "Invalid username or password."
 
-    nexturl = request.values.get('nexturl', url_for('index'))
+    nexturl = request.values.get("nexturl", url_for("index"))
     if cookie:
         response = redirect(nexturl)
         ## Be careful not to include semicolons in cookie value; see
         ## https://github.com/mitsuhiko/werkzeug/issues/226 for more
         ## details.
-        response.set_cookie('PyZoobarLogin', cookie)
+        response.set_cookie("PyZoobarLogin", cookie)
         return response
 
-    return render_template('login.html',
-                           nexturl=nexturl,
-                           login_error=login_error,
-                           login_username=Markup(request.form.get('login_username', '')))
+    return render_template(
+        "login.html",
+        nexturl=nexturl,
+        login_error=login_error,
+        login_username=Markup(request.form.get("login_username", "")),
+    )
+
 
 @catch_err
 def logout():
     if logged_in():
         g.user.logout()
-    response = redirect(url_for('login'))
-    response.set_cookie('PyZoobarLogin', '')
+    response = redirect(url_for("login"))
+    response.set_cookie("PyZoobarLogin", "")
     return response

@@ -9,47 +9,53 @@ from debug import *
 sys.path.append(os.getcwd())
 import readconf
 
+
 def parse_req(req):
     return json.loads(req)
+
 
 def format_req(method, kwargs):
     return json.dumps([method, kwargs])
 
+
 def parse_resp(resp):
     return json.loads(resp)
+
 
 def format_resp(resp):
     return json.dumps(resp)
 
+
 def buffered_readlines(sock):
-    buf = ''
+    buf = ""
     while True:
-        while '\n' in buf:
-            (line, nl, buf) = buf.partition('\n')
+        while "\n" in buf:
+            (line, nl, buf) = buf.partition("\n")
             yield line
         try:
-            newdata = sock.recv(4096).decode('ascii')
-            if newdata == '':
+            newdata = sock.recv(4096).decode("ascii")
+            if newdata == "":
                 break
             buf += newdata
         except IOError as e:
             if e.errno == errno.ECONNRESET:
                 break
 
+
 class RpcServer(object):
     def run_sock(self, sock):
         lines = buffered_readlines(sock)
         for req in lines:
             (method, kwargs) = parse_req(req)
-            m = self.__getattribute__('rpc_' + method)
+            m = self.__getattribute__("rpc_" + method)
             ret = m(**kwargs)
-            sock.sendall(format_resp(ret).encode('ascii') + b'\n')
+            sock.sendall(format_resp(ret).encode("ascii") + b"\n")
 
     def run_fork(self, port):
         print("Running on port %s" % port)
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        server.bind(('', int(port)))
+        server.bind(("", int(port)))
 
         # Make sure there are no buffered writes before forking
         sys.stdout.flush()
@@ -77,13 +83,14 @@ class RpcServer(object):
             if ip == conf.lookup_host(svcname)[0]:
                 self.caller = svcname
 
+
 class RpcClient(object):
     def __init__(self, sock):
         self.sock = sock
         self.lines = buffered_readlines(sock)
 
     def call(self, method, **kwargs):
-        self.sock.sendall(format_req(method, kwargs).encode('ascii') + b'\n')
+        self.sock.sendall(format_req(method, kwargs).encode("ascii") + b"\n")
         return parse_resp(next(self.lines))
 
     def close(self):
@@ -96,6 +103,7 @@ class RpcClient(object):
 
     def __exit__(self, *args):
         self.close()
+
 
 def client_connect(host):
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

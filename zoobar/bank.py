@@ -3,6 +3,7 @@ from debug import *
 
 import time
 
+
 def transfer(sender, recipient, zoobars):
     persondb = person_setup()
     senderp = persondb.query(Person).get(sender)
@@ -28,21 +29,26 @@ def transfer(sender, recipient, zoobars):
     transferdb.add(transfer)
     transferdb.commit()
 
+
 def balance(username):
     db = person_setup()
     person = db.query(Person).get(username)
     return person.zoobars
 
+
 def get_log(username):
     db = transfer_setup()
-    l = db.query(Transfer).filter(or_(Transfer.sender==username,
-                                      Transfer.recipient==username))
+    l = db.query(Transfer).filter(
+        or_(Transfer.sender == username, Transfer.recipient == username)
+    )
     r = []
     for t in l:
-       r.append({'time': t.time,
-                 'sender': t.sender ,
-                 'recipient': t.recipient,
-                 'amount': t.amount })
-    return r 
-
-
+        r.append(
+            {
+                "time": t.time,
+                "sender": t.sender,
+                "recipient": t.recipient,
+                "amount": t.amount,
+            }
+        )
+    return r

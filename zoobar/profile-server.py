@@ -19,6 +19,7 @@ from debug import *
 import time
 import errno
 
+
 class ProfileAPIServer(rpclib.RpcServer):
     def __init__(self, user, visitor, pcode, ct):
         self.user = user
@@ -36,23 +37,26 @@ class ProfileAPIServer(rpclib.RpcServer):
         return bank_client.get_log(username)
 
     def rpc_get_user_info(self, username):
-        return { 'username': self.user,
-                 'profile': self.pcode,
-                 'zoobars': bank.balance(username),
-               }
+        return {
+            "username": self.user,
+            "profile": self.pcode,
+            "zoobars": bank.balance(username),
+        }
 
     def rpc_xfer(self, target, zoobars):
         bank.transfer(self.user, target, zoobars)
 
+
 def run_profile(pcode, profile_api_client):
-    globals = {'api': profile_api_client}
+    globals = {"api": profile_api_client}
     exec(pcode, globals)
+
 
 class ProfileServer(rpclib.RpcServer):
     def rpc_run(self, pcode, user, visitor):
         uid = 0
 
-        userdir = '/tmp'
+        userdir = "/tmp"
 
         (sa, sb) = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM, 0)
         pid = os.fork()
@@ -67,9 +71,10 @@ class ProfileServer(rpclib.RpcServer):
         sb.close()
         os.waitpid(pid, 0)
 
-        sandbox = sandboxlib.Sandbox(userdir, uid, '/tmp/lockfile')
+        sandbox = sandboxlib.Sandbox(userdir, uid, "/tmp/lockfile")
         with rpclib.RpcClient(sa) as profile_api_client:
             return sandbox.run(lambda: run_profile(pcode, profile_api_client))
+
 
 if len(sys.argv) != 2:
     print(sys.argv[0], "too few args")
