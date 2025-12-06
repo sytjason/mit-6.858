@@ -31,8 +31,8 @@ def transfer(sender, recipient, zoobars):
 
 
 def balance(username):
-    db = person_setup()
-    person = db.query(Person).get(username)
+    persondb = person_setup()
+    person = persondb.query(Person).get(username)
     return person.zoobars
 
 

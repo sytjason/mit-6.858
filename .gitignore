@@ -16,3 +16,5 @@
 /zoobar/db
 /lab*-handin.tar.gz
 __pycache__
+/.cache/**
+/compile_commands.json

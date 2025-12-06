@@ -28,6 +28,5 @@ max_line_length = 100
 indent_style = space
 indent_size = 4
 tab_width = 4
-max_line_length = 88   # Black formatter default
 # If using Flake8 or Pylint: set to 120 instead
 # max_line_length = 120

@@ -7,8 +7,12 @@ from debug import *
 
 
 class AuthRpcServer(rpclib.RpcServer):
-    ## Fill in RPC methods here.
-    pass
+    def rpc_register_cred(self, username, password):
+        return auth.register_cred(username, password)
+    def rpc_authenticate(self, username, password):
+        return auth.authenticate(username, password)
+    def rpc_check_token(self, username, token):
+        return auth.check_token(username, token)
 
 
 if len(sys.argv) != 2:

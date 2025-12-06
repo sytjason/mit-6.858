@@ -5,41 +5,34 @@ import hashlib
 import random
 
 
-def newtoken(db, person):
-    hashinput = "%s%.10f" % (person.password, random.random())
-    person.token = hashlib.md5(hashinput.encode("utf-8")).hexdigest()
-    db.commit()
-    return person.token
+def gentoken(password):
+    hashinput = "%s%.10f" % (password, random.random())
+    return hashlib.md5(hashinput.encode("utf-8")).hexdigest()
 
-
-def login(username, password):
-    db = person_setup()
-    person = db.query(Person).get(username)
-    if not person:
-        return None
-    if person.password == password:
-        return newtoken(db, person)
+def authenticate(username, password):
+    creddb = cred_setup()
+    cred = creddb.query(Cred).get(username)
+    if cred.password == password:
+        cred.token = gentoken(password)
+        creddb.commit()
+        return cred.token
     else:
         return None
 
-
-def register(username, password):
-    db = person_setup()
-    person = db.query(Person).get(username)
-    if person:
-        return None
-    newperson = Person()
-    newperson.username = username
-    newperson.password = password
-    db.add(newperson)
-    db.commit()
-    return newtoken(db, newperson)
-
+def register_cred(username, password):
+    creddb = cred_setup()
+    newcred = Cred()
+    newcred.username = username
+    newcred.password = password
+    newcred.token = gentoken(password)
+    creddb.add(newcred)
+    creddb.commit()
+    return newcred.token
 
 def check_token(username, token):
-    db = person_setup()
-    person = db.query(Person).get(username)
-    if person and person.token == token:
-        return True
-    else:
-        return False
+    creddb = cred_setup()
+    cred = creddb.query(Cred).get(username)
+    if not cred:
+        return None
+    return token == cred.token
+
