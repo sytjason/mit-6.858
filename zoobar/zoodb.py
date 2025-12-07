@@ -19,7 +19,8 @@ class Cred(CredBase):
     __tablename__ = "cred"
     username = Column(String(128), primary_key=True)
     token = Column(String(128))
-    password = Column(String(128))
+    password_hashed = Column(String(128))
+    salt = Column(String(128))
 
 class Transfer(TransferBase):
     __tablename__ = "transfer"
@@ -49,7 +50,7 @@ def person_setup():
 # should be called by auth_server
 def cred_setup():
     return dbsetup("cred", CredBase)
-    
+
 
 def transfer_setup():
     return dbsetup("transfer", TransferBase)

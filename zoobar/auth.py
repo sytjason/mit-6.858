@@ -1,8 +1,10 @@
 from zoodb import *
 from debug import *
 
+import os
 import hashlib
 import random
+import pbkdf2
 
 
 def gentoken(password):
@@ -12,7 +14,8 @@ def gentoken(password):
 def authenticate(username, password):
     creddb = cred_setup()
     cred = creddb.query(Cred).get(username)
-    if cred.password == password:
+    password_hashed = pbkdf2.PBKDF2(password, cred.salt).hexread(32)
+    if cred.password_hashed == password_hashed:
         cred.token = gentoken(password)
         creddb.commit()
         return cred.token
@@ -23,7 +26,8 @@ def register_cred(username, password):
     creddb = cred_setup()
     newcred = Cred()
     newcred.username = username
-    newcred.password = password
+    newcred.salt = os.urandom(8)
+    newcred.password_hashed = pbkdf2.PBKDF2(password, newcred.salt).hexread(32)
     newcred.token = gentoken(password)
     creddb.add(newcred)
     creddb.commit()
