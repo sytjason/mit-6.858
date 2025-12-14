@@ -6,14 +6,15 @@ from debug import *
 
 PersonBase = declarative_base()
 CredBase = declarative_base()
+BankBase = declarative_base()
 TransferBase = declarative_base()
 
 
 class Person(PersonBase):
     __tablename__ = "person"
     username = Column(String(128), primary_key=True)
-    zoobars = Column(Integer, nullable=False, default=10)
     profile = Column(String(5000), nullable=False, default="")
+
 
 class Cred(CredBase):
     __tablename__ = "cred"
@@ -21,6 +22,13 @@ class Cred(CredBase):
     token = Column(String(128))
     password_hashed = Column(String(128))
     salt = Column(String(128))
+
+
+class Bank(BankBase):
+    __tablename__ = "bank"
+    username = Column(String(128), primary_key=True)
+    zoobars = Column(Integer, nullable=False, default=10)
+
 
 class Transfer(TransferBase):
     __tablename__ = "transfer"
@@ -51,7 +59,11 @@ def person_setup():
 def cred_setup():
     return dbsetup("cred", CredBase)
 
+# should be called by bank_server
+def bank_setup():
+    return dbsetup("bank", BankBase)
 
+# should be called by bank_server
 def transfer_setup():
     return dbsetup("transfer", TransferBase)
 

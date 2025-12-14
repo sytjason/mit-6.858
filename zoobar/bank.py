@@ -1,40 +1,49 @@
+import rpclib
 from zoodb import *
 from debug import *
 
 import time
 
+def add_account(username):
+    bankdb = bank_setup()
+    newaccount = Bank()
+    newaccount.username = username
+    newaccount.zoobars = 10
+    bankdb.add(newaccount)
+    bankdb.commit()
 
-def transfer(sender, recipient, zoobars):
-    persondb = person_setup()
-    senderp = persondb.query(Person).get(sender)
-    recipientp = persondb.query(Person).get(recipient)
+def balance(username):
+    bankdb = bank_setup()
+    bank = bankdb.query(Bank).get(username)
+    return bank.zoobars
 
-    sender_balance = senderp.zoobars - zoobars
-    recipient_balance = recipientp.zoobars + zoobars
+def increase_balance(username, amount):
+    bankdb = bank_setup()
+    bank = bankdb.query(Bank).get(username)
+    bank.zoobars += amount
+    new_balance = bank.zoobars
+    bankdb.commit()
+    return new_balance
 
-    if sender_balance < 0 or recipient_balance < 0:
+def decrease_balance(username, amount):
+    bankdb = bank_setup()
+    bank = bankdb.query(Bank).get(username)
+    if (bank.zoobars < amount):
         raise ValueError()
+    bank.zoobars -= amount
+    new_balance = bank.zoobars
+    bankdb.commit()
+    return new_balance
 
-    senderp.zoobars = sender_balance
-    recipientp.zoobars = recipient_balance
-    persondb.commit()
-
+def add_transfer(sender, recipient, zoobars):
     transfer = Transfer()
     transfer.sender = sender
     transfer.recipient = recipient
     transfer.amount = zoobars
     transfer.time = time.asctime()
-
     transferdb = transfer_setup()
     transferdb.add(transfer)
     transferdb.commit()
-
-
-def balance(username):
-    persondb = person_setup()
-    person = persondb.query(Person).get(username)
-    return person.zoobars
-
 
 def get_log(username):
     db = transfer_setup()

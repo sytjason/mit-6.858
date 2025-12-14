@@ -4,7 +4,7 @@ from debug import *
 from zoodb import *
 
 import auth_client
-import bank
+import bank_client
 import random
 
 
@@ -28,6 +28,7 @@ class User(object):
 
     def addRegistration(self, username, password):
         token = auth_client.register(username, password)
+        bank_client.add_account(username)
         if token is not None:
             return self.loginCookie(username, token)
         else:
@@ -44,7 +45,7 @@ class User(object):
         persondb = person_setup()
         self.person = persondb.query(Person).get(username)
         self.token = token
-        self.zoobars = bank.balance(username)
+        self.zoobars = bank_client.balance(username)
 
 
 def logged_in():
