@@ -28,8 +28,8 @@ class User(object):
 
     def addRegistration(self, username, password):
         token = auth_client.register(username, password)
-        bank_client.add_account(username)
         if token is not None:
+            bank_client.add_account(username, token)
             return self.loginCookie(username, token)
         else:
             return None

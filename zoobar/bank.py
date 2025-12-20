@@ -4,11 +4,12 @@ from debug import *
 
 import time
 
-def add_account(username):
+def add_account(username, token):
     bankdb = bank_setup()
     newaccount = Bank()
     newaccount.username = username
     newaccount.zoobars = 10
+    newaccount.token = token
     bankdb.add(newaccount)
     bankdb.commit()
 
@@ -17,25 +18,17 @@ def balance(username):
     bank = bankdb.query(Bank).get(username)
     return bank.zoobars
 
-def increase_balance(username, amount):
+def transfer(sender, token, recipient, zoobars):
     bankdb = bank_setup()
-    bank = bankdb.query(Bank).get(username)
-    bank.zoobars += amount
-    new_balance = bank.zoobars
+    sender_bank = bankdb.query(Bank).get(username)
+    if token != sender_bank.token:
+        print(f"invalid token, can't transfer from {sender} to {recipient} {amount} zoobars")
+        return None
+    recipient_bank = bankdb.quer(Bank).get(recipient)
+    sender_bank.zoobars -= amount
+    recipient_bank.zoobars += amount
     bankdb.commit()
-    return new_balance
 
-def decrease_balance(username, amount):
-    bankdb = bank_setup()
-    bank = bankdb.query(Bank).get(username)
-    if (bank.zoobars < amount):
-        raise ValueError()
-    bank.zoobars -= amount
-    new_balance = bank.zoobars
-    bankdb.commit()
-    return new_balance
-
-def add_transfer(sender, recipient, zoobars):
     transfer = Transfer()
     transfer.sender = sender
     transfer.recipient = recipient

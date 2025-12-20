@@ -6,12 +6,12 @@ from debug import *
 import time
 
 
-def add_account(username):
+def add_account(username, token):
     host = readconf.read_conf().lookup_host("bank")
     with rpclib.client_connect(host) as c:
-        c.call("add_account", username=username)
+        c.call("add_account", username=username, token=token)
 
-def transfer(sender, recipient, zoobars):
+def transfer(sender, token, recipient, zoobars):
     host = readconf.read_conf().lookup_host("bank")
 
     with rpclib.client_connect(host) as c:
@@ -21,9 +21,7 @@ def transfer(sender, recipient, zoobars):
         if sender_balance < 0 or recipient_balance < 0:
             raise ValueError()
 
-        c.call("decrease_balance", username=sender, amount=zoobars)
-        c.call("increase_balance", username=recipient, amount=zoobars)
-        c.call("add_transfer", sender=sender, recipient=recipient, zoobars=zoobars)
+        c.call("transfer", sender=sender, token=token, recipient=recipient, amount=zoobars)
 
 
 def balance(username):

@@ -28,6 +28,7 @@ class Bank(BankBase):
     __tablename__ = "bank"
     username = Column(String(128), primary_key=True)
     zoobars = Column(Integer, nullable=False, default=10)
+    token = ColumnSting(128)
 
 
 class Transfer(TransferBase):

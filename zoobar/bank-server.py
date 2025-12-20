@@ -6,16 +6,12 @@ from debug import *
 
 
 class BankRpcServer(rpclib.RpcServer):
-    def rpc_add_account(self, username):
-        return bank.add_account(username)
+    def rpc_add_account(self, username, token):
+        return bank.add_account(username, token)
     def rpc_get_balance(self, username):
         return bank.balance(username)
-    def rpc_increase_balance(self, username, amount):
-        return bank.increase_balance(username, amount)
-    def rpc_decrease_balance(self, username, amount):
-        return bank.decrease_balance(username, amount)
-    def rpc_add_transfer(self, sender, recipient, zoobars):
-        return bank.add_transfer(sender, recipient, zoobars)
+    def rpc_transfer(self, sender, token, recipient, amount):
+        return bank.transfer(sender, token, recipient, amount)
     def rpc_get_transfer_log(self, username):
         return bank.get_log(username)
 
