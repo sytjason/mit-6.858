@@ -15,6 +15,7 @@ class User(object):
     def checkLogin(self, username, password):
         token = auth_client.login(username, password)
         if token is not None:
+            bank_client.update_token(username, token)
             return self.loginCookie(username, token)
         else:
             return None

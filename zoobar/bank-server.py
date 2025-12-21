@@ -14,6 +14,9 @@ class BankRpcServer(rpclib.RpcServer):
         return bank.transfer(sender, token, recipient, amount)
     def rpc_get_transfer_log(self, username):
         return bank.get_log(username)
+    def rpc_update_token(self, username, token):
+        return bank.update_token(username, token)
+
 
 
 if len(sys.argv) != 2:

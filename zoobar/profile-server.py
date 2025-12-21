@@ -7,8 +7,9 @@ import os
 import sandboxlib
 import hashlib
 import socket
-import bank
-import zoodb
+# import zoodb
+import bank_client
+import auth_client
 
 sys.path.append(os.getcwd())
 import readconf
@@ -40,11 +41,13 @@ class ProfileAPIServer(rpclib.RpcServer):
         return {
             "username": self.user,
             "profile": self.pcode,
-            "zoobars": bank.balance(username),
+            "zoobars": bank_client.balance(username),
         }
 
     def rpc_xfer(self, target, zoobars):
-        bank.transfer(self.user, target, zoobars)
+        token = auth_client.get_token(self.user) 
+        print(f"user {self.user} token={token}")
+        bank_client.transfer(self.user, token, target, zoobars)
 
 
 def run_profile(pcode, profile_api_client):

@@ -20,9 +20,12 @@ def transfer(sender, token, recipient, zoobars):
 
         if sender_balance < 0 or recipient_balance < 0:
             raise ValueError()
-
         c.call("transfer", sender=sender, token=token, recipient=recipient, amount=zoobars)
 
+def update_token(username, token):
+    host = readconf.read_conf().lookup_host("bank")
+    with rpclib.client_connect(host) as c:
+        c.call("update_token", username=username, token=token)
 
 def balance(username):
     host = readconf.read_conf().lookup_host("bank")

@@ -13,6 +13,8 @@ class AuthRpcServer(rpclib.RpcServer):
         return auth.authenticate(username, password)
     def rpc_check_token(self, username, token):
         return auth.check_token(username, token)
+    def rpc_get_token(self, username):
+        return auth.get_token(username)
 
 
 if len(sys.argv) != 2:

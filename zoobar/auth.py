@@ -40,3 +40,10 @@ def check_token(username, token):
         return None
     return token == cred.token
 
+def get_token(username):
+    creddb = cred_setup()
+    cred = creddb.query(Cred).get(username)
+    if not Cred:
+        return None
+
+    return cred.token

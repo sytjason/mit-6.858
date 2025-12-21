@@ -35,3 +35,8 @@ def check_token(username, token):
     host = readconf.read_conf().lookup_host("auth")
     with rpclib.client_connect(host) as c:
         return c.call("check_token", username=username, token=token)
+
+def get_token(username):
+    host = readconf.read_conf().lookup_host("auth")
+    with rpclib.client_connect(host) as c:
+        return c.call("get_token", username=username)

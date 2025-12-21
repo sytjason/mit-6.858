@@ -16,17 +16,20 @@ def add_account(username, token):
 def balance(username):
     bankdb = bank_setup()
     bank = bankdb.query(Bank).get(username)
+    if not bank:
+        return 0
     return bank.zoobars
 
 def transfer(sender, token, recipient, zoobars):
     bankdb = bank_setup()
-    sender_bank = bankdb.query(Bank).get(username)
+    sender_bank = bankdb.query(Bank).get(sender)
     if token != sender_bank.token:
-        print(f"invalid token, can't transfer from {sender} to {recipient} {amount} zoobars")
+        print(f"invalid token, can't transfer from {sender} to {recipient} {zoobars} zoobars")
+        print(f"{token} != {sender_bank.token}")
         return None
-    recipient_bank = bankdb.quer(Bank).get(recipient)
-    sender_bank.zoobars -= amount
-    recipient_bank.zoobars += amount
+    recipient_bank = bankdb.query(Bank).get(recipient)
+    sender_bank.zoobars -= zoobars
+    recipient_bank.zoobars += zoobars
     bankdb.commit()
 
     transfer = Transfer()
@@ -37,6 +40,15 @@ def transfer(sender, token, recipient, zoobars):
     transferdb = transfer_setup()
     transferdb.add(transfer)
     transferdb.commit()
+
+def update_token(username, token):
+    bankdb = bank_setup()
+    bank = bankdb.query(Bank).get(username)
+    if not username:
+        print(f"Unable to find {username} in db, update token failed")
+        return None
+    bank.token = token
+    bankdb.commit()
 
 def get_log(username):
     db = transfer_setup()
